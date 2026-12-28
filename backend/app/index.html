@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20245f">
+  <title>AI Interview Coach</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#68738a; --line:#e5eaf2; --navy:#27266d; --teal:#0f766e; --bg:#f4f7fb; }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,"Segoe UI",Arial,sans-serif }
+    header { height:68px; display:flex; align-items:center; justify-content:space-between; padding:0 max(20px,calc((100vw - 1050px)/2)); background:#fff; border-bottom:1px solid var(--line) }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--navy); font-weight:750; text-decoration:none }
+    .mark { width:36px; height:36px; display:grid; place-items:center; border-radius:11px; color:#fff; background:linear-gradient(135deg,#4f46e5,var(--teal)); font-size:13px }
+    .admin { color:var(--muted); text-decoration:none; font-size:14px }
+    main { width:min(760px,calc(100% - 28px)); margin:48px auto }
+    .intro { margin:0 0 22px }
+    h1 { margin:0 0 7px; color:#202452; font-size:clamp(26px,5vw,36px); letter-spacing:-.7px }
+    .intro p,.muted { margin:0; color:var(--muted) }
+    .card { padding:clamp(20px,5vw,34px); border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 8px 30px #1a2a4a0a }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+    label { display:block; margin:0 0 6px; font-size:14px; font-weight:650 }
+    input,textarea { width:100%; min-height:44px; border:1px solid #d8deea; border-radius:9px; padding:10px 12px; color:var(--ink); background:#fff; font:inherit }
+    input:focus,textarea:focus { outline:3px solid #4f46e533; border-color:#4f46e5 }
+    .field { margin-bottom:16px }
+    .help { margin:5px 0 0; color:var(--muted); font-size:13px }
+    button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border:1px solid var(--navy); border-radius:9px; padding:9px 16px; color:#fff; background:var(--navy); font:650 15px inherit; cursor:pointer; text-decoration:none }
+    button:hover,.button:hover { background:#39378d }
+    button:disabled { opacity:.6; cursor:wait }
+    .secondary { color:#35405a; background:#fff; border-color:var(--line) }
+    .secondary:hover { background:#f7f8fc }
+    .actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:20px }
+    .error { display:none; margin:0 0 16px; padding:12px 14px; border-radius:9px; color:#9b1c2c; background:#fff0f0 }
+    .question { margin:0 0 18px; color:#202452; font-size:21px; font-weight:700 }
+    .progress { margin-bottom:20px; color:var(--muted); font-size:13px }
+    .progress-track { height:6px; overflow:hidden; margin-top:7px; border-radius:9px; background:#edf0f5 }
+    .progress-bar { height:100%; width:10%; background:linear-gradient(90deg,#4f46e5,var(--teal)); transition:width .2s }
+    .result { text-align:center }
+    .score { margin:18px 0 4px; color:var(--navy); font-size:48px; font-weight:800; line-height:1.1 }
+    .badge { display:inline-block; margin:7px 0 14px; padding:5px 12px; border-radius:99px; font-size:13px; font-weight:750 }
+    .pass { color:#137547; background:#e8f7ef }.fail { color:#b42332; background:#fff0f0 }
+    .feedback { margin:16px 0 0; padding:14px; border-radius:10px; background:#f7f8fc; text-align:left; white-space:pre-wrap }
+    .camera { margin-top:18px; padding:14px; border:1px solid var(--line); border-radius:10px; background:#fafbfe }
+    .camera video { display:block; width:min(100%,320px); max-height:220px; margin:12px 0; border-radius:8px; background:#172033; object-fit:cover }
+    .check { display:flex; gap:9px; align-items:flex-start; font-weight:400 }
+    .check input { width:17px; min-height:17px; margin:3px 0 0 }
+    @media(max-width:560px) { header { padding:0 14px } main { margin:28px auto } .grid { grid-template-columns:1fr; gap:0 } .actions button { width:100% } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><span class="mark">IC</span><span>Interview Coach</span></a>
+    <a class="admin" href="/admin">Admin</a>
+  </header>
+  <main>
+    <div class="intro"><h1>Practice. Learn. Show what you know.</h1><p>Answer a few questions and get feedback on your interview.</p></div>
+    <section class="card" id="setup">
+      <div id="error" class="error" role="alert"></div>
+      <form id="start-form">
+        <div class="grid">
+          <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" autocomplete="name" minlength="2" maxlength="100" required></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <div class="grid">
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required><p class="help">Use the same password to return to this email.</p></div>
+          <div class="field"><label for="field">Interview field</label><input id="field" name="field" placeholder="For example, web development" minlength="2" maxlength="100" required></div>
+        </div>
+        <div class="camera">
+          <label class="check"><input id="photo-consent" type="checkbox"><span><strong>Optional photo</strong><br><span class="muted">I agree to take and save a photo with this interview. Camera access is requested only after you check this box.</span></span></label>
+          <video id="camera" autoplay playsinline hidden></video>
+          <button id="capture" class="secondary" type="button" hidden>Capture photo</button>
+          <span id="photo-status" class="help" aria-live="polite"></span>
+        </div>
+        <div class="actions"><button id="start-button" type="submit">Start interview</button></div>
+      </form>
+    </section>
+    <section class="card" id="interview" hidden>
+      <div id="interview-error" class="error" role="alert"></div>
+      <div class="progress"><span id="progress-label">Question 1</span><div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div></div>
+      <p id="question" class="question"></p>
+      <form id="answer-form"><label for="answer">Your answer</label><textarea id="answer" rows="6" maxlength="3000" required></textarea><div class="actions"><button id="answer-button" type="submit">Submit answer</button></div></form>
+    </section>
+    <section class="card result" id="result" hidden>
+      <div id="result-error" class="error" role="alert"></div>
+      <p class="muted">Interview complete</p><div id="score" class="score"></div><span id="outcome" class="badge"></span>
+      <div id="feedback" class="feedback"></div>
+      <div id="certificate-actions" class="actions" style="justify-content:center"></div>
+      <div class="actions" style="justify-content:center"><a class="button secondary" href="/">Start another interview</a></div>
+    </section>
+  </main>
+  <script>
+    const setup = document.querySelector('#setup');
+    const interview = document.querySelector('#interview');
+    const result = document.querySelector('#result');
+    const errorBox = document.querySelector('#error');
+    const interviewError = document.querySelector('#interview-error');
+    const resultError = document.querySelector('#result-error');
+    const video = document.querySelector('#camera');
+    const consent = document.querySelector('#photo-consent');
+    let interviewId = null;
+    let photoBlob = null;
+    let stream = null;
+    let questionNumber = 1;
+
+    function showError(target, message) {
+      target.textContent = message;
+      target.style.display = 'block';
+    }
+    async function api(path, options) {
+      const response = await fetch(path, options);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || `Request failed (${response.status})`);
+      return data;
+    }
+    consent.addEventListener('change', async () => {
+      const capture = document.querySelector('#capture');
+      const status = document.querySelector('#photo-status');
+      photoBlob = null;
+      if (!consent.checked) {
+        if (stream) stream.getTracks().forEach(track => track.stop());
+        stream = null; video.hidden = true; capture.hidden = true; status.textContent = '';
+        return;
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream; video.hidden = false; capture.hidden = false;
+        status.textContent = 'Preview your photo, then choose Capture photo.';
+      } catch (error) {
+        consent.checked = false;
+        status.textContent = 'Camera access was unavailable. You can continue without a photo.';
+      }
+    });
+    document.querySelector('#capture').addEventListener('click', () => {
+      if (!consent.checked || !video.videoWidth) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      canvas.toBlob(blob => {
+        photoBlob = blob;
+        document.querySelector('#photo-status').textContent = blob ? 'Photo captured.' : 'Could not capture photo. You can continue without one.';
+      }, 'image/jpeg', .82);
+    });
+    document.querySelector('#start-form').addEventListener('submit', async event => {
+      event.preventDefault(); errorBox.style.display = 'none';
+      const button = document.querySelector('#start-button'); button.disabled = true; button.textContent = 'Starting…';
+      const form = new FormData(event.currentTarget);
+      try {
+        const data = await api('/start', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(form.entries())) });
+        interviewId = data.id;
+        if (photoBlob && consent.checked) {
+          try { await api(`/interviews/${encodeURIComponent(interviewId)}/photo?consent=true`, { method:'POST', headers:{'Content-Type':'image/jpeg'}, body:photoBlob }); }
+          catch (error) { document.querySelector('#photo-status').textContent = `Interview started; photo could not be saved: ${error.message}`; }
+        }
+        document.querySelector('#question').textContent = data.question;
+        setup.hidden = true; interview.hidden = false; document.querySelector('#answer').focus();
+      } catch (error) { showError(errorBox, error.message); }
+      finally { button.disabled = false; button.textContent = 'Start interview'; }
+    });
+    document.querySelector('#answer-form').addEventListener('submit', async event => {
+      event.preventDefault(); interviewError.style.display = 'none';
+      const button = document.querySelector('#answer-button'); button.disabled = true; button.textContent = 'Submitting…';
+      const answer = document.querySelector('#answer');
+      try {
+        const data = await api(`/interviews/${encodeURIComponent(interviewId)}/answer`, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({answer:answer.value}) });
+        if (data.done) {
+          document.querySelector('#score').textContent = `${data.score}%`;
+          const outcome = document.querySelector('#outcome');
+          outcome.textContent = data.passed ? 'Passed' : 'Keep practicing';
+          outcome.className = `badge ${data.passed ? 'pass' : 'fail'}`;
+          document.querySelector('#feedback').textContent = data.feedback || 'Your interview is complete.';
+          if (data.passed) {
+            const link = document.createElement('a'); link.className = 'button'; link.href = `/certificates/${encodeURIComponent(interviewId)}`; link.textContent = 'Download certificate';
+            document.querySelector('#certificate-actions').append(link);
+          }
+          interview.hidden = true; result.hidden = false;
+          if (stream) stream.getTracks().forEach(track => track.stop());
+        } else {
+          questionNumber += 1;
+          document.querySelector('#question').textContent = data.question;
+          document.querySelector('#progress-label').textContent = `Question ${questionNumber}`;
+          document.querySelector('#progress-bar').style.width = `${Math.min(100, questionNumber * 20)}%`;
+          answer.value = ''; answer.focus();
+        }
+      } catch (error) { showError(interviewError, error.message); }
+      finally { button.disabled = false; button.textContent = 'Submit answer'; }
+    });
+  </script>
+</body>
+</html>
+
