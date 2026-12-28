@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Interview Coach</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#060b22;color:#eef4ff;font:14px/1.5 "Segoe UI",sans-serif;display:grid;grid-template-columns:190px 1fr;min-height:100vh}
+nav{background:linear-gradient(#08133a,#101c5c);padding:18px 10px}
+nav a{display:block;padding:11px;border-radius:10px;color:#fff;text-decoration:none}nav a:hover{background:#1057d8}
+main{padding:12px;display:grid;grid-template-columns:1fr 230px;gap:12px;align-content:start}
+header,#result{grid-column:1/-1}header{display:flex;justify-content:space-between;align-items:center}
+#who img{width:38px;height:38px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
+.box{background:#0d1940;border:1px solid #2862c4;border-radius:14px;padding:14px}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cam{height:290px;border-radius:12px;background:radial-gradient(#1b64b5,#0a1233);position:relative;overflow:hidden;display:grid;place-content:center}
+video{position:absolute;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:8px;left:8px;background:#0b3fa8;padding:4px 12px;border-radius:20px;z-index:1}
+#question{position:absolute;bottom:6px;left:6px;right:6px;margin:0;padding:8px;background:#06102be8;border-radius:10px}
+input:not([type=checkbox]),textarea{width:100%;padding:10px;margin:4px 0;background:#08122b;color:#fff;border:1px solid #2b4270;border-radius:9px}
+button,.btn{display:inline-block;padding:10px 18px;margin:8px 6px 0 0;border:0;border-radius:20px;background:#1463e8;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5}progress{width:100%;accent-color:#27e5a4}
+#overall{font-size:30px;font-weight:bold;color:#27e5a4;text-align:center}
+#result{display:grid;grid-template-columns:1fr 1.3fr;gap:14px;text-align:center}
+#verdict{font-size:30px}
+.ai-cam{background:radial-gradient(ellipse at 50% 42%,#1a5d99 0,#10366c 43%,#071530 100%);isolation:isolate}
+.ai-cam:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 18%,#82d9ff0b 19%,transparent 20%,transparent 74%,#82d9ff0a 75%,transparent 76%),radial-gradient(ellipse at 50% 100%,#168cff2e,transparent 48%);pointer-events:none}
+.ai-cam:after{content:"";position:absolute;top:17%;left:12%;width:76%;height:1px;background:linear-gradient(90deg,transparent,#8de5ff66,transparent);box-shadow:0 0 18px #2aabff;animation:bot-scan 6s ease-in-out infinite;pointer-events:none}
+#ai-bot{position:relative;z-index:0;width:min(86%,300px);height:auto;max-height:255px;overflow:visible;filter:drop-shadow(0 11px 21px #0008)}
+#bot-body{transform-box:fill-box;transform-origin:center top;animation:bot-breathe 4.2s ease-in-out infinite}
+#bot-head{transform-box:fill-box;transform-origin:center bottom;animation:bot-look 8s ease-in-out infinite}
+.bot-eye{transform-box:fill-box;transform-origin:center;animation:bot-eye-glow 3.2s ease-in-out infinite}
+#bot-eye-right{animation-delay:.15s}
+.bot-mouth{fill:#5fe6ff;filter:url(#bot-glow);opacity:.55}
+.ai-cam.speaking .bot-mouth{animation:bot-talk .2s ease-in-out infinite alternate;opacity:1}
+.ai-cam.speaking .bot-eye{animation-duration:1s}
+@keyframes bot-breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(2px) scaleY(1.015)}}
+@keyframes bot-look{0%,100%{transform:rotate(0deg) translateY(0)}18%{transform:rotate(-1.6deg) translateY(-1px)}38%{transform:rotate(1deg)}65%{transform:rotate(1.4deg) translateY(1px)}82%{transform:rotate(-.7deg)}}
+@keyframes bot-eye-glow{0%,100%{opacity:.78;transform:scale(.94)}48%{opacity:1;transform:scale(1.12)}}
+@keyframes bot-talk{from{transform:scaleY(.45);opacity:.55}to{transform:scaleY(1.4);opacity:1}}
+@keyframes bot-scan{0%,100%{top:17%;opacity:.15}50%{top:76%;opacity:.75}}
+@media(prefers-reduced-motion:reduce){#bot-body,#bot-head,.bot-eye,.ai-cam:after{animation:none!important}}
+
+/* certificate */
+.cert{position:relative;width:100%;max-width:720px;margin:auto;padding:34px 24px;border-radius:6px;color:#14204a;font-family:Georgia,serif;background:radial-gradient(circle,#fff 40%,#fbf3dc);border:12px double #b8892b;box-shadow:inset 0 0 0 3px #14204a,0 18px 40px #0008}
+.cert::after{content:"🏅";position:absolute;top:14px;right:18px;font-size:46px}
+.cert>b{display:block;padding:0 50px;font-family:"Segoe UI",sans-serif;color:#1463e8}
+.cert h2{margin:8px 0;padding:0 40px;font-size:30px}
+.cert p{margin:4px 0}
+.mid{display:flex;flex-direction:column;align-items:center;gap:8px}
+#photo{width:140px;height:140px;margin:10px 0;border-radius:50%;object-fit:cover;border:4px solid #fff;outline:4px solid #b8892b}
+#name{margin:0 0 6px;padding:0 24px 6px;font-size:34px;color:#8a6418;border-bottom:2px solid #b8892b}
+#detail{font-size:17px}
+#certid{display:block;margin-top:8px;font:12px "Segoe UI",sans-serif;color:#555;overflow-wrap:anywhere}
+
+@media(max-width:900px){body,main,#result{grid-template-columns:1fr}}
+</style></head><body>
+<nav><h2>🧠 AI Interview Coach</h2><a href="/">🏠 Dashboard</a><a id="certificateLink" href="#result">🏆 My certificate</a><a href="/admin" target="_blank">⚙ Admin</a><a href="/">↪ Logout</a></nav>
+<main>
+<header><b style="color:#27e5a4">● Online</b><span>Welcome ─ Questions ─ Evaluation ─ Results</span><b id="who">Candidate</b></header>
+<div>
+ <div class="cams">
+  <div class="cam"><b class="tag">📷 Your camera</b><video id="video" autoplay muted playsinline></video></div>
+  <div class="cam ai-cam"><b class="tag">🤖 AI Interviewer</b>
+   <svg id="ai-bot" viewBox="0 0 320 300" role="img" aria-label="Animated AI robot interviewer">
+    <defs>
+     <linearGradient id="bot-armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fbff"/><stop offset=".22" stop-color="#8ba8bd"/><stop offset=".48" stop-color="#273e5b"/><stop offset=".68" stop-color="#c8e8f5"/><stop offset="1" stop-color="#435c78"/></linearGradient>
+     <linearGradient id="bot-dark" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#203a5c"/><stop offset=".5" stop-color="#08172f"/><stop offset="1" stop-color="#315477"/></linearGradient>
+     <linearGradient id="bot-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#062342"/><stop offset=".48" stop-color="#07152b"/><stop offset="1" stop-color="#145078"/></linearGradient>
+     <linearGradient id="bot-blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c6ffff"/><stop offset=".5" stop-color="#28cfff"/><stop offset="1" stop-color="#0878ff"/></linearGradient>
+     <filter id="bot-glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <ellipse cx="160" cy="280" rx="108" ry="13" fill="#020a18" opacity=".65"/>
+    <g id="bot-body">
+     <path d="M46 279Q50 229 83 210L122 194H198L237 210Q270 229 274 279Z" fill="url(#bot-dark)" stroke="#7da5bc" stroke-width="3"/>
+     <path d="M77 226L112 207L124 279H59Z" fill="url(#bot-armor)" stroke="#52738e" stroke-width="2"/>
+     <path d="M243 226L208 207L196 279H261Z" fill="url(#bot-armor)" stroke="#52738e" stroke-width="2"/>
+     <path d="M112 205L133 192H187L208 205L197 279H123Z" fill="url(#bot-armor)" stroke="#bad7e2" stroke-width="2"/>
+     <path d="M132 216H188L194 262H126Z" fill="url(#bot-dark)" stroke="#6e9cb4" stroke-width="2"/>
+     <path d="M141 229H179M137 240H183M135 251H185" stroke="#3886ae" stroke-width="2" opacity=".75"/>
+     <circle cx="160" cy="238" r="8" fill="#0b2948" stroke="#58eaff" stroke-width="2"/><circle cx="160" cy="238" r="3" fill="#baffff" filter="url(#bot-glow)"/>
+     <path d="M68 248L96 240M252 248L224 240" stroke="#4be2ff" stroke-width="3" opacity=".8" filter="url(#bot-glow)"/>
+    </g>
+    <g id="bot-head">
+     <path d="M105 116Q102 54 160 42Q218 54 215 116L207 174Q197 199 160 203Q123 199 113 174Z" fill="url(#bot-armor)" stroke="#d7f5ff" stroke-width="3"/>
+     <path d="M110 111Q109 62 160 52Q211 62 210 111L203 153Q193 177 160 180Q127 177 117 153Z" fill="url(#bot-glass)" stroke="#59caff" stroke-width="2"/>
+     <path d="M117 97Q134 69 160 65Q189 70 202 97" fill="none" stroke="#b6f1ff" stroke-width="3" opacity=".62"/>
+     <path d="M119 120Q136 104 151 119L148 137Q134 144 120 132Z" fill="#061328" stroke="#3d718c" stroke-width="2"/>
+     <path d="M201 120Q184 104 169 119L172 137Q186 144 200 132Z" fill="#061328" stroke="#3d718c" stroke-width="2"/>
+     <ellipse id="bot-eye-left" class="bot-eye" cx="135" cy="124" rx="7" ry="5" fill="url(#bot-blue)" filter="url(#bot-glow)"/>
+     <ellipse id="bot-eye-right" class="bot-eye" cx="185" cy="124" rx="7" ry="5" fill="url(#bot-blue)" filter="url(#bot-glow)"/>
+     <path d="M151 122L145 151L160 159L175 151L169 122" fill="#263f57" stroke="#9ac9da" stroke-width="2"/>
+     <path d="M147 166Q160 160 173 166" fill="none" stroke="#0b243f" stroke-width="8" stroke-linecap="round"/>
+     <g transform="translate(160 166)"><rect class="bot-mouth" x="-10" y="-2" width="5" height="4" rx="2"/><rect class="bot-mouth" x="-2.5" y="-3" width="5" height="6" rx="2"/><rect class="bot-mouth" x="5" y="-2" width="5" height="4" rx="2"/></g>
+     <path d="M110 121L94 113V148L115 157M210 121L226 113V148L205 157" fill="url(#bot-dark)" stroke="#85b4c9" stroke-width="3"/>
+     <circle cx="101" cy="132" r="8" fill="#173754" stroke="#44d9ff" stroke-width="2"/><circle cx="219" cy="132" r="8" fill="#173754" stroke="#44d9ff" stroke-width="2"/>
+     <path d="M140 48L160 32L180 48" fill="none" stroke="#d7f5ff" stroke-width="4"/><circle cx="160" cy="31" r="5" fill="#6ceaff" filter="url(#bot-glow)"/>
+     <path d="M130 82L152 72M190 82L168 72" stroke="#9eeaff" stroke-width="2" opacity=".55"/>
+    </g>
+   </svg>
+   <p id="question">Fill in the form, then start.</p></div>
+ </div>
+ <form id="setup" class="box" style="margin-top:10px">
+  <input name="full_name" placeholder="Full name" minlength="2" required>
+  <input name="email" type="email" placeholder="Email" required>
+  <input name="password" type="password" placeholder="Password (8+ characters)" minlength="8" required>
+  <input name="field" placeholder="Job, e.g. Software Engineer" minlength="2" required>
+  <label><input type="checkbox" required> I agree that my photo is taken and stored, and my answers are sent to an AI service.</label><br>
+  <button id="start">Start interview</button>
+ </form>
+ <div id="room" class="box" style="margin-top:10px" hidden>
+  <textarea id="answer" rows="4" maxlength="3000" placeholder="Speak or type your answer"></textarea>
+  <button id="mic" type="button">🎙 Speak</button><button id="next" type="button">Submit answer</button>
+ </div>
+ <p id="message"></p>
+</div>
+<aside class="box"><h3>📊 Assessment</h3><div id="skills"></div><div id="overall">– / 100</div></aside>
+<section id="result" class="box">
+ <div><h2 id="verdict">Your result</h2><p id="feedback">Finish the interview to see your score.</p><a id="download" class="btn" target="_blank" hidden>Download certificate</a></div>
+ <div id="cert" class="cert"><b>🧠 AI Interview Coach</b><h2>Certificate of Achievement</h2><p>This is to certify that</p>
+  <div class="mid"><img id="photo" alt="Your photo" hidden><div><h1 id="name">Your name</h1><p id="detail">Pass to earn your certificate.</p></div><div id="qr"></div></div>
+  <small id="certid"></small></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const names={technical:"Technical knowledge",accuracy:"Answer accuracy",clarity:"Communication clarity",problem:"Problem solving",complete:"Answer completeness"};
+function bars(s){$("skills").innerHTML=Object.entries(names).map(([k,n])=>`<p>${n}: ${s?.[k]??"–"}<progress max="100" value="${Number(s?.[k])||0}"></progress></p>`).join("")}
+bars();
+let id,stream,job,photoPromise;
+const certificateLink=$("certificateLink");
+const savedCertificate=localStorage.getItem("myCertificateId");
+if(savedCertificate){certificateLink.href=`/certificates/${encodeURIComponent(savedCertificate)}`;certificateLink.target="_blank"}
+certificateLink.addEventListener("click",e=>{
+ if(certificateLink.getAttribute("href")==="#result"){
+  e.preventDefault();$("result").scrollIntoView({behavior:"smooth"});
+  $("message").textContent="Your certificate will be available here after you pass the interview.";
+ }
+});
+const R=window.SpeechRecognition||window.webkitSpeechRecognition,mic=R?new R():null;
+if(mic){mic.lang="en-US";mic.continuous=true;mic.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)$("answer").value+=e.results[i][0].transcript+" "}}
+$("mic").onclick=()=>{if(!mic)return $("message").textContent="Please type your answer.";speechSynthesis.cancel();try{mic.start()}catch{}};
+function ask(q){$("question").textContent=q;$("answer").value="";if(!("speechSynthesis" in window))return;const cam=document.querySelector(".ai-cam");speechSynthesis.cancel();cam.classList.remove("speaking");const voice=new SpeechSynthesisUtterance(q);voice.onstart=()=>cam.classList.add("speaking");voice.onend=voice.onerror=()=>cam.classList.remove("speaking");speechSynthesis.speak(voice)}
+async function send(url,opt){const r=await fetch(url,opt),d=await r.json().catch(()=>({}));if(!r.ok)throw Error(typeof d.detail==="string"?d.detail:"Error. Check your entries and the terminal.");return d}
+const json=b=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+async function takePhoto(){
+ stream=await navigator.mediaDevices.getUserMedia({video:true});const v=$("video");v.srcObject=stream;await v.play();
+ await new Promise(r=>setTimeout(r,3000));
+ const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext("2d");g.filter="brightness(1.5)";g.drawImage(v,0,0);
+ const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));
+ await send(`/interviews/${id}/photo?consent=true`,{method:"POST",body:blob});
+ const url=URL.createObjectURL(blob);$("photo").src=url;$("photo").hidden=false;
+ $("who").insertAdjacentHTML("afterbegin",`<img src="${url}" alt="">`);
+}
+$("setup").onsubmit=async e=>{
+ e.preventDefault();$("start").disabled=true;$("message").textContent="Preparing questions...";
+ const data=Object.fromEntries(new FormData($("setup")));job=data.field;
+ try{
+  const d=await send("/start",json(data));id=d.id;
+  $("setup").hidden=true;$("room").hidden=false;$("message").textContent="";
+  $("who").textContent=data.full_name;$("name").textContent=data.full_name;
+  ask(d.question);photoPromise=takePhoto().catch(()=>{$("message").textContent="Photo not saved. Check the camera."});
+ }catch(err){$("message").textContent=err.message;$("start").disabled=false}
+};
+$("next").onclick=async()=>{
+ if(!$("answer").value.trim())return;
+ mic?.abort();$("next").disabled=true;$("message").textContent="Please wait...";
+ try{
+  const d=await send(`/interviews/${id}/answer`,json({answer:$("answer").value}));$("message").textContent="";
+  if(!d.done)return ask(d.question);
+  await photoPromise;
+  stream?.getTracks().forEach(t=>t.stop());$("room").hidden=true;$("question").textContent="Interview complete.";
+  bars(d.skills);$("overall").textContent=d.score+" / 100";
+  $("verdict").textContent=d.passed?"🎉 Congratulations! ✓ PASS":"NOT PASSED";$("feedback").textContent=d.feedback;
+  $("cert").hidden=!d.passed;
+  if(d.passed){
+   $("detail").textContent=`passed the AI interview for ${job}. Score: ${d.score}/100`;
+   $("certid").textContent=`Certificate ID: ${id} · ${new Date().toLocaleDateString()}`;
+   $("download").href=`/certificates/${id}`;$("download").hidden=false;
+   localStorage.setItem("myCertificateId",id);
+   certificateLink.href=`/certificates/${encodeURIComponent(id)}`;certificateLink.target="_blank";
+   if(window.QRCode)new QRCode($("qr"),{text:`${location.origin}/verify/${id}`,width:85,height:85});
+  }
+  $("result").scrollIntoView({behavior:"smooth"});
+ }catch(err){$("message").textContent=err.message}
+ finally{$("next").disabled=false}
+};
+</script></body></html>
+<script>
+$("start").insertAdjacentHTML("beforebegin",
+  '<p>CV (PDF, optional). Its text is sent to the AI service.<br><input id="cv" type="file" accept=".pdf"></p>');
+const oldSend = send;
+send = async (url, options) => {
+  const result = await oldSend(url, options);
+  const file = $("cv").files[0];
+  if (url === "/start" && file) {
+    try {
+      const cv = await oldSend(`/interviews/${result.id}/cv`, { method: "POST", body: file });
+      result.question = cv.question;
+    } catch (error) {
+      alert("CV not used: " + error.message);
+    }
+  }
+  return result;
+};
+</script>
+<script>
+$("start").insertAdjacentHTML("beforebegin",
+  '<p><label>Difficulty <select id="level"><option>Beginner</option>' +
+  '<option selected>Intermediate</option><option>Advanced</option></select></label></p>');
+document.querySelector("[name=field]").maxLength = 70;
+const sendBeforeLevel = send;
+send = (url, options) => {
+  if (url === "/start") {
+    const data = JSON.parse(options.body);
+    data.field += ` (${$("level").value} level)`;
+    options = { ...options, body: JSON.stringify(data) };
+  }
+  return sendBeforeLevel(url, options);
+};
+</script>
+<script>
+const LIMIT = 120;  // seconds for each question
+$("answer").insertAdjacentHTML("beforebegin", '<p id="left"></p>');
+if ($("time")) $("time").hidden = true;
+let countdown;
+const askBeforeLimit = ask;
+ask = question => {
+  askBeforeLimit(question);
+  let left = LIMIT;
+  clearInterval(countdown);
+  const show = () => {
+    $("left").textContent = `Time left: ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+    $("left").style.color = left <= 20 ? "#ffb020" : "";
+  };
+  show();
+  countdown = setInterval(() => {
+    if ($("room").hidden) return clearInterval(countdown);
+    if ($("next").disabled) return;
+    left--;
+    show();
+    if (left > 0) return;
+    clearInterval(countdown);
+    if (!$("answer").value.trim()) $("answer").value = "No answer (time ended)";
+    $("next").click();
+  }, 1000);
+};
+</script>
+<script>
+document.querySelector("[name=field]").maxLength = 60;
+$("download").insertAdjacentHTML("afterend", '<button id="mail" type="button" hidden>Email my certificate</button>');
+new MutationObserver(() => $("mail").hidden = $("download").hidden)
+  .observe($("download"), { attributes: true });
+$("mail").onclick = async () => {
+  $("mail").disabled = true;
+  try {
+    await send(`/certificates/${id}/email`, { method: "POST" });
+    alert("Certificate sent. Check your inbox and spam folder.");
+  } catch (error) {
+    alert(error.message);
+    $("mail").disabled = false;
+  }
+};
+</script>
+
